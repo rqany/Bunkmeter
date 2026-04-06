@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BUNK METER</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0e;
+    --card: #161616;
+    --border: #2a2a2a;
+    --accent: #c8f135;
+    --accent2: #ff4d4d;
+    --accent3: #4dffd2;
+    --text: #f0f0f0;
+    --muted: #666;
+    --danger: #ff4d4d;
+    --safe: #c8f135;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 39px, #1a1a1a 39px, #1a1a1a 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, #1a1a1a 39px, #1a1a1a 40px);
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(200,241,53,0.04) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(77,255,210,0.03) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .noise {
+    position: fixed; inset: 0; pointer-events: none; opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 200px;
+  }
+
+  .wrapper {
+    width: 100%;
+    max-width: 520px;
+    position: relative;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 18vw, 7.5rem);
+    line-height: 0.9;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+    text-shadow: 4px 4px 0 #3d4e0a, 8px 8px 0 rgba(200,241,53,0.1);
+  }
+
+  h1 span { color: var(--text); }
+
+  .tagline {
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    margin-top: 0.6rem;
+    font-style: italic;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 2rem;
+    animation: fadeUp 0.6s ease 0.1s both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  .corner-tag {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.8rem;
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .fields {
+    display: grid;
+    gap: 1.2rem;
+  }
+
+  .field-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  input {
+    background: #0e0e0e;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 1.4rem;
+    font-weight: 700;
+    padding: 0.6rem 0.8rem;
+    width: 100%;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -moz-appearance: textfield;
+    outline: none;
+  }
+
+  input::-webkit-inner-spin-button,
+  input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(200,241,53,0.08);
+  }
+
+  input.full { grid-column: 1 / -1; }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 0.4rem 0;
+  }
+
+  .btn {
+    width: 100%;
+    background: var(--accent);
+    color: #0e0e0e;
+    border: none;
+    border-radius: 2px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.1em;
+    padding: 0.8rem;
+    cursor: pointer;
+    margin-top: 1.4rem;
+    transition: transform 0.1s, box-shadow 0.2s;
+    box-shadow: 4px 4px 0 rgba(200,241,53,0.2);
+  }
+
+  .btn:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 rgba(200,241,53,0.25); }
+  .btn:active { transform: translate(1px,1px); box-shadow: 2px 2px 0 rgba(200,241,53,0.15); }
+
+  /* RESULT */
+  .result {
+    margin-top: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    background: #111;
+    overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+    display: none;
+  }
+
+  .result.show { display: block; }
+
+  .result-header {
+    padding: 0.6rem 1rem;
+    font-size: 0.55rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: blink 1.2s ease infinite;
+  }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .result-body {
+    padding: 1.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .big-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 5.5rem;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-align: center;
+  }
+
+  .big-number.good { color: var(--safe); text-shadow: 0 0 40px rgba(200,241,53,0.3); }
+  .big-number.bad { color: var(--danger); text-shadow: 0 0 40px rgba(255,77,77,0.3); }
+  .big-number.warn { color: #ffb347; text-shadow: 0 0 40px rgba(255,179,71,0.3); }
+
+  .result-label {
+    text-align: center;
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: -0.6rem;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.5rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+  }
+
+  .stat-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    color: var(--text);
+  }
+
+  .stat-label {
+    font-size: 0.5rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .verdict {
+    background: var(--bg);
+    border-radius: 2px;
+    padding: 0.8rem 1rem;
+    font-size: 0.7rem;
+    font-style: italic;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  .verdict strong { color: var(--text); font-style: normal; }
+
+  .meter-bar-wrap {
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+    margin: 0 0.2rem;
+  }
+
+  .meter-bar {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .meter-bar.good { background: var(--safe); box-shadow: 0 0 8px rgba(200,241,53,0.5); }
+  .meter-bar.bad { background: var(--danger); box-shadow: 0 0 8px rgba(255,77,77,0.5); }
+  .meter-bar.warn { background: #ffb347; }
+
+  footer {
+    text-align: center;
+    margin-top: 2rem;
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    color: #333;
+    text-transform: uppercase;
+    animation: fadeUp 0.6s ease 0.3s both;
+  }
+
+  @keyframes fadeDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeUp   { from { opacity:0; transform:translateY(20px);  } to { opacity:1; transform:translateY(0); } }
+
+  .shake { animation: shake 0.4s ease; }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-6px)}
+    40%{transform:translateX(6px)}
+    60%{transform:translateX(-4px)}
+    80%{transform:translateX(4px)}
+  }
+
+  .reset-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    padding: 0.3rem 0.8rem;
+    cursor: pointer;
+    border-radius: 2px;
+    text-transform: uppercase;
+    margin-top: 0.5rem;
+    width: 100%;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .reset-btn:hover { border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div class="wrapper">
+
+  <header>
+    <p class="eyebrow">The Official</p>
+    <h1>BUNK<span>METER</span></h1>
+    <p class="tagline">// because someone had to do the math</p>
+  </header>
+
+  <div class="card">
+    <span class="corner-tag">v2.0</span>
+    <div class="fields">
+      <div class="field-group">
+        <div class="field">
+          <label>Classes Held</label>
+          <input type="number" id="total" placeholder="60" min="1">
+        </div>
+        <div class="field">
+          <label>Classes Attended</label>
+          <input type="number" id="attended" placeholder="45" min="0">
+        </div>
+      </div>
+      <div class="field">
+        <label>Min. Attendance Required (%)</label>
+        <input type="number" id="minpct" placeholder="75" min="1" max="100" value="75">
+      </div>
+    </div>
+    <button class="btn" onclick="calculate()">CALCULATE →</button>
+    <button class="reset-btn" onclick="resetAll()">↺ Reset</button>
+  </div>
+
+  <div class="result" id="result">
+    <div class="result-header">
+      <span>ANALYSIS COMPLETE</span>
+      <div class="status-dot" id="statusDot"></div>
+    </div>
+    <div class="result-body">
+      <div class="big-number" id="bigNum">0</div>
+      <p class="result-label" id="bigLabel">classes you can bunk</p>
+      <div class="meter-bar-wrap">
+        <div class="meter-bar" id="meterBar" style="width:0%"></div>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-value" id="sCurrent">—</span>
+          <span class="stat-label">Current %</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="sMin">—</span>
+          <span class="stat-label">Required %</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="sMargin">—</span>
+          <span class="stat-label">Margin</span>
+        </div>
+      </div>
+      <div class="verdict" id="verdict"></div>
+    </div>
+  </div>
+
+  <footer>made with questionable intent · not liable for academic consequences</footer>
+</div>
+
+<script>
+  const verdicts = {
+    plenty: [
+      "You're practically <strong>teaching the class</strong>. Go sleep in.",
+      "Your attendance is <strong>suspiciously good</strong>. Live a little.",
+      "You've earned this. The professor won't even notice.",
+    ],
+    some: [
+      "Proceed with <strong>caution and a doctor's note</strong>.",
+      "You've got room. Don't waste it on something lame.",
+      "Use them wisely. Each bunk is <strong>sacred currency</strong>.",
+    ],
+    zero: [
+      "Zero bunks. <strong>You are the attendance sheet</strong>.",
+      "Attendance is tight. Bring coffee. Sit in front.",
+      "Your freedom is <strong>temporarily suspended</strong>.",
+    ],
+    danger: [
+      "You need to <strong>attend every class</strong> + extra sessions. Ouch.",
+      "Detention arc incoming. <strong>Don't miss a single one</strong>.",
+      "Beg the professor. Bring gifts. Grovel if necessary.",
+    ]
+  };
+
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function calculate() {
+    const total    = parseInt(document.getElementById('total').value);
+    const attended = parseInt(document.getElementById('attended').value);
+    const minPct   = parseFloat(document.getElementById('minpct').value);
+
+    if (!total || isNaN(total) || total < 1) return shake('total');
+    if (isNaN(attended) || attended < 0)     return shake('attended');
+    if (!minPct || minPct < 1 || minPct > 100) return shake('minpct');
+    if (attended > total) return shake('attended');
+
+    const currentPct = (attended / total) * 100;
+    const margin     = currentPct - minPct;
+
+    // How many more can I bunk?
+    // (attended) / (total + b) >= minPct/100
+    // b <= (100 * attended / minPct) - total
+    const canBunk = Math.floor((100 * attended / minPct) - total);
+
+    // How many must attend?
+    // (attended + x) / (total + x) >= minPct/100
+    // x >= (minPct*total - 100*attended) / (100 - minPct)
+    const mustAttend = Math.ceil((minPct * total - 100 * attended) / (100 - minPct));
+
+    const bigNum   = document.getElementById('bigNum');
+    const bigLabel = document.getElementById('bigLabel');
+    const meterBar = document.getElementById('meterBar');
+    const statusDot = document.getElementById('statusDot');
+    const verdict  = document.getElementById('verdict');
+    const sCurrent = document.getElementById('sCurrent');
+    const sMin     = document.getElementById('sMin');
+    const sMargin  = document.getElementById('sMargin');
+    const result   = document.getElementById('result');
+
+    sCurrent.textContent = currentPct.toFixed(1) + '%';
+    sMin.textContent     = minPct.toFixed(0) + '%';
+
+    const fillPct = Math.min(100, Math.max(0, (currentPct / minPct) * 100));
+    setTimeout(() => meterBar.style.width = fillPct + '%', 50);
+
+    if (canBunk > 0) {
+      bigNum.textContent   = canBunk;
+      bigLabel.textContent = canBunk === 1 ? 'class you can bunk' : 'classes you can bunk';
+      bigNum.className     = 'big-number ' + (canBunk >= 10 ? 'good' : 'warn');
+      meterBar.className   = 'meter-bar ' + (canBunk >= 10 ? 'good' : 'warn');
+      sMargin.textContent  = '+' + Math.abs(margin).toFixed(1) + '%';
+      sMargin.style.color  = 'var(--safe)';
+      statusDot.style.background = canBunk >= 10 ? 'var(--safe)' : '#ffb347';
+      verdict.innerHTML    = pick(canBunk >= 10 ? verdicts.plenty : verdicts.some);
+    } else if (canBunk === 0) {
+      bigNum.textContent   = '0';
+      bigLabel.textContent = 'classes you can bunk';
+      bigNum.className     = 'big-number warn';
+      meterBar.className   = 'meter-bar warn';
+      sMargin.textContent  = margin.toFixed(1) + '%';
+      sMargin.style.color  = '#ffb347';
+      statusDot.style.background = '#ffb347';
+      verdict.innerHTML    = pick(verdicts.zero);
+    } else {
+      bigNum.textContent   = mustAttend;
+      bigLabel.textContent = mustAttend === 1 ? 'more class you must attend' : 'more classes you MUST attend';
+      bigNum.className     = 'big-number bad';
+      meterBar.className   = 'meter-bar bad';
+      sMargin.textContent  = margin.toFixed(1) + '%';
+      sMargin.style.color  = 'var(--danger)';
+      statusDot.style.background = 'var(--danger)';
+      verdict.innerHTML    = pick(verdicts.danger);
+    }
+
+    result.classList.add('show');
+    setTimeout(() => result.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+  }
+
+  function shake(id) {
+    const el = document.getElementById(id);
+    el.classList.remove('shake');
+    void el.offsetWidth;
+    el.classList.add('shake');
+    el.focus();
+  }
+
+  function resetAll() {
+    document.getElementById('total').value    = '';
+    document.getElementById('attended').value = '';
+    document.getElementById('minpct').value   = '75';
+    document.getElementById('result').classList.remove('show');
+    document.getElementById('meterBar').style.width = '0%';
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') calculate();
+  });
+</script>
+</body>
+</html>
